@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="The Greater M">
+  <rect width="128" height="128" rx="26" fill="#252522"/>
+  <path d="M22 34h22l20 41 20-41h22v7l-9 3v41l9 3v7H76v-7l9-3V50L63 96h-4L36 50v35l9 3v7H22v-7l9-3V44l-9-3z" fill="#f5f4f2"/>
+</svg>

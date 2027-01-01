@@ -1,0 +1,102 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkt5erT8+NEI2jUAkf1UDcIhg2rJa/IbY9GfZ927AfVlqmsYT95nBkxHlQN93xzWkEIqtA1knuG8um1nTdpC36nngefJIkpH2Oh1GNAK69O25oQCrnk0NRFvlDm+YhXTHHq2OxmRtuz8fq5iMOAuEjm/jT7MdG89djP7ficiq0Yzl+FPzPMQXKeXJr9jmkhJWjS05cxFzMIYqSjva8ssJswzu/trAl8biMCLmnCg+l50CkZeRAUGLBRHra8am/ZpVMMLnUh5JWQO6oZTAKWHofWkf5FgSQQFJgTXHP8ZYNR1lccT3d9sRWNtRFsrnJgh4Qa0wqEOpfIWJ5x6GZ5kWSQIDAQAB",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://moodle.ncku.edu.tw/*"
+  ],
+  "name": "The Greater M",
+  "version": "3.0.0",
+  "description": "成大 Moodle 的截止提醒與課程導覽",
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://moodle.ncku.edu.tw/*"
+      ],
+      "css": [
+        "styles/theme.css",
+        "styles/interface.css",
+        "styles/pages.css",
+        "styles/modes.css",
+        "styles/tokens.css",
+        "styles/features.css"
+      ],
+      "run_at": "document_start",
+      "all_frames": false,
+      "js": [
+        "setting.js",
+        "captsolver.js",
+        "core.js",
+        "moodle-api.js",
+        "ui.js",
+        "navigation.js",
+        "keepalive.js",
+        "deadlines.js",
+        "courses.js",
+        "news.js",
+        "assignments.js",
+        "coursepage.js",
+        "frontpage.js",
+        "switcher.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://*.ncku.edu.tw/*"
+      ],
+      "exclude_matches": [
+        "https://moodle.ncku.edu.tw/*"
+      ],
+      "js": [
+        "vendor/keeper/captcha.js"
+      ],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "The Greater M",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "https://moodle.ncku.edu.tw/*"
+      ],
+      "resources": [
+        "assets/default-avatar.svg",
+        "styles/components.css",
+        "assets/icon.svg"
+      ]
+    },
+    {
+      "matches": [
+        "https://*.ncku.edu.tw/*"
+      ],
+      "resources": [
+        "vendor/keeper/templates.json",
+        "vendor/keeper/templates2.json"
+      ]
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

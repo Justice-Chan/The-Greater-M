@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <title>The Greater M</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; font: 14px/1.45 var(--tbm-sans); }
+    html[data-bgtheme="dark"] { color-scheme: dark; }
+    html:not(.appearance-ready) { visibility: hidden; }
+    body { width: 360px; margin: 0; font-size: 14px; background: var(--tbm-page); color: var(--tbm-ink); }
+    a { color: inherit; text-decoration: none; }
+    a:hover .name, a.plain:hover { text-decoration: underline; text-underline-offset: 3px; }
+    button { padding: 0; border: 0; background: none; color: var(--tbm-muted); font: inherit; font-size: 12px; cursor: pointer; }
+    button:hover { color: var(--tbm-ink); text-decoration: underline; text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--tbm-link); outline-offset: 2px; border-radius: 2px; }
+    h1, h2, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    h1, h2 { font-family: var(--tbm-serif); font-weight: 400; }
+
+    header { display: flex; align-items: baseline; gap: 14px; padding: 14px 18px 0; }
+    header h1 { flex: 1; font-size: 15px; }
+    section { padding: 16px 18px 0; }
+    h2 { padding-bottom: 6px; border-bottom: 1px solid var(--tbm-ink); font-size: 18px; }
+    section:first-child h2 { font-size: 22px; line-height: 1.3; }
+
+    li { border-top: 1px solid var(--tbm-line); }
+    li:first-child { border-top: 0; }
+    .row { display: flex; align-items: baseline; gap: 12px; }
+    .row a { flex: 1; min-width: 0; padding: 8px 0; }
+    .name, .meta { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta { color: var(--tbm-muted); font-size: 12px; }
+    .urgent .due { color: var(--tbm-urgent); font-weight: 600; }
+    .unread .name { font-weight: 600; }
+    .row button { visibility: hidden; }
+    .row:is(:hover, :focus-within) button, .shown button { visibility: visible; }
+    .muted { color: var(--tbm-muted); font-size: 12px; }
+    .foot { display: flex; gap: 16px; padding-top: 6px; border-top: 1px solid var(--tbm-line); }
+    .group { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 12px; border-top: 1px solid var(--tbm-line); }
+    h2 + .group { border-top: 0; }
+    .group h3 { margin: 0; padding: 7px 0; color: var(--tbm-muted); font-size: 12px; font-weight: 600; }
+    .courses a { display: block; padding: 6px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    footer {
+      display: flex; justify-content: space-between; gap: 8px; white-space: nowrap;
+      padding: 16px 18px 14px; color: var(--tbm-muted); font-size: 12px;
+    }
+    footer kbd { font: inherit; }
+  </style>
+</head>
+<body class="appearance-settings">
+  <header>
+    <h1>The Greater M</h1>
+    <button type="button" id="open-moodle">開啟 Moodle</button>
+    <button type="button" id="open-settings">設定</button>
+  </header>
+  <main id="content"></main>
+  <footer>
+    <span id="freshness"></span>
+    <span id="shortcut-hint"></span>
+  </footer>
+  <script src="core.js"></script>
+  <script src="ui.js"></script>
+  <script src="setting.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

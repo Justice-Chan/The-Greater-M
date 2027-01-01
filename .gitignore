@@ -1,0 +1,3 @@
+.DS_Store
+# Saved Moodle pages and API responses contain personal data.
+fixtures/

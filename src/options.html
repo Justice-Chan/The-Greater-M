@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Greater M 設定</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light; --edge: #c6c7c3; --off: #a3a49f; }
+    :root[data-bgtheme="dark"] { color-scheme: dark; --edge: #4d4a46; --off: #5c5954; }
+    html:not(.appearance-ready) { visibility: hidden; }
+    [hidden] { display: none !important; }
+
+    body { margin: 0; min-width: 320px; background: var(--tbm-page); color: var(--tbm-ink); font: 15px/1.5 var(--tbm-sans); }
+    main { max-width: 808px; margin: 0 auto; padding: 48px 24px 64px; }
+    h1, h2, p { margin: 0; }
+    h1, h2 { font-family: var(--tbm-serif); font-weight: 400; }
+    h1 { font-size: 34px; line-height: 1.2; }
+    h2 { font-size: 22px; line-height: 1.3; }
+    .head { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 32px; padding-bottom: 8px; border-bottom: 1px solid var(--tbm-ink); }
+    .info button {
+      display: block; width: 18px; height: 18px; padding: 0; border: 1px solid var(--tbm-muted); border-radius: 50%;
+      background: none; color: var(--tbm-muted); font: italic 12px/15px var(--tbm-serif); cursor: help;
+    }
+    .info:hover button { border-color: var(--tbm-ink); color: var(--tbm-ink); }
+    /* The pointer passes through a note, so an open one never blocks the next icon below it. */
+    .tip { position: absolute; z-index: 1; top: calc(100% + 3px); left: 0; width: min(500px, 100%); visibility: hidden; pointer-events: none; }
+    .info:hover .tip, .info:has(:focus-visible) .tip { visibility: visible; }
+    dl {
+      margin: 0; padding: 6px 18px 14px; border: 1px solid var(--tbm-line); border-radius: 8px;
+      background: var(--tbm-paper); box-shadow: 0 8px 24px var(--tbm-shadow); font-size: 13px;
+    }
+    dt { padding-top: 10px; font-weight: 600; }
+    dd { margin: 2px 0 0; color: var(--tbm-muted); }
+    small { display: block; color: var(--tbm-muted); font-size: 13px; }
+    :focus-visible { outline: 2px solid var(--tbm-link); outline-offset: 3px; }
+
+    .bar { display: flex; align-items: center; gap: 16px; margin-top: 16px; border-bottom: 1px solid var(--tbm-line); }
+    [role="tablist"] { display: flex; flex: none; gap: 24px; }
+    [role="tab"] {
+      margin-bottom: -1px; padding: 10px 0; border: 0; border-bottom: 2px solid transparent;
+      background: none; color: var(--tbm-muted); font: inherit; font-size: 14px; cursor: pointer;
+    }
+    [role="tab"]:hover { color: var(--tbm-ink); }
+    [role="tab"][aria-selected="true"] { border-bottom-color: var(--tbm-ink); color: var(--tbm-ink); }
+    #appearance-status { flex: 1; min-width: 0; text-align: right; }
+
+    /* Every setting is one cell: its name on the left, its control on the right. The first row
+       needs no hairline of its own (the title has a rule), so it is cut off. */
+    .cells { clip-path: inset(0 -6px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+    .cells.three { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; }
+    .cell {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      min-height: 62px; margin-top: -1px; padding: 11px 0; border-top: 1px solid var(--tbm-line);
+    }
+    label.cell { cursor: pointer; }
+    .cell > :first-child { min-width: 0; }
+    .cell > :last-child:not(:first-child) { flex: none; }
+
+    select, input:not([type="checkbox"]) {
+      height: 38px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 6px;
+      background: var(--tbm-paper); color: var(--tbm-ink); font: inherit; font-size: 14px;
+    }
+    [name="dept"] { width: 72px; text-align: center; }
+    button.action {
+      height: 38px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 6px;
+      background: var(--tbm-paper); color: var(--tbm-ink); font: inherit; font-size: 14px; white-space: nowrap; cursor: pointer;
+    }
+    button.action:hover { background: var(--tbm-hover); }
+    button.action[type="submit"] { border-color: transparent; background: var(--tbm-button); color: var(--tbm-button-ink); }
+    button.action[type="submit"]:hover { background: color-mix(in srgb, var(--tbm-button) 85%, var(--tbm-page)); }
+    button.action:disabled { opacity: .5; cursor: default; }
+
+    input[type="checkbox"] {
+      appearance: none; position: relative; width: 38px; height: 22px; margin: 0;
+      border-radius: 11px; background: var(--off); cursor: pointer; transition: background .15s;
+    }
+    input[type="checkbox"]::before {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 50%; background: #fff; transition: transform .15s;
+    }
+    input[type="checkbox"]:checked { background: var(--tbm-button); }
+    input[type="checkbox"]:checked::before { background: var(--tbm-button-ink); transform: translateX(16px); }
+
+    .signin { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: end; padding: 14px 0 10px; }
+    .signin label { display: grid; gap: 6px; font-size: 13px; }
+    .signin input { width: 100%; }
+    #connect-error { color: var(--tbm-urgent); }
+    :is(#revoke, #expired) { padding-top: 12px; }
+    #revoke a { color: var(--tbm-link); }
+
+    nav { padding-top: 24px; }
+    nav a { color: inherit; text-decoration: none; }
+    nav a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+    @media (max-width: 680px) {
+      main { padding-top: 28px; }
+      .cells, .cells.three, .signin { grid-template-columns: minmax(0, 1fr); }
+      .cell { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>The Greater M</h1>
+    <div class="bar">
+      <div class="settings-tabs" role="tablist" aria-label="設定分頁">
+        <button type="button" id="settings-tab" role="tab" aria-selected="true" aria-controls="settings-panel">設定</button>
+        <button type="button" id="features-tab" role="tab" aria-selected="false" aria-controls="features-panel" tabindex="-1">功能</button>
+        <button type="button" id="links-tab" role="tab" aria-selected="false" aria-controls="links-panel" tabindex="-1">專案連結</button>
+      </div>
+      <small id="appearance-status" role="status"></small>
+    </div>
+
+    <section id="settings-panel" role="tabpanel" aria-labelledby="settings-tab">
+      <form id="settings-form">
+        <div class="head">
+          <h2>截止提醒</h2>
+          <div class="info">
+            <button type="button" aria-label="截止提醒的說明" aria-describedby="tip-截止提醒">i</button>
+            <div class="tip" role="tooltip" id="tip-截止提醒"><dl>
+            <dt>首頁列出的作業</dt><dd>首頁和小視窗只列出這段時間內截止的作業，更晚的收在「之後還有」。</dd>
+            <dt>系統通知</dt><dd>截止前 24 小時和 3 小時各通知一次。沒跳出來的話，請到 macOS 的「系統設定 → 通知」允許 Google Chrome。</dd>
+            <dt>其他頁面頂端提醒</dt><dd>48 小時內有作業截止時，在首頁以外的頁面頂端顯示一行。</dd>
+            <dt>找回不用理的作業</dt><dd>在首頁按「不用理」，那份作業就會從清單消失。按「全部找回」，這些作業會重新出現在清單上。</dd>
+            </dl></div>
+          </div>
+        </div>
+        <div class="cells">
+          <label class="cell">
+            <span>首頁列出的作業</span>
+            <select name="days">
+              <option value="3">3 天內</option>
+              <option value="7">7 天內</option>
+              <option value="14">14 天內</option>
+            </select>
+          </label>
+          <label class="cell">
+            <span>系統通知</span>
+            <input type="checkbox" name="notify">
+          </label>
+          <label class="cell">
+            <span>其他頁面頂端提醒</span>
+            <input type="checkbox" name="strip">
+          </label>
+          <div class="cell">
+            <span>找回不用理的作業</span>
+            <button type="button" class="action" id="restore-dismissed">全部找回</button>
+          </div>
+        </div>
+
+        <div class="head">
+          <h2>課程</h2>
+          <div class="info">
+            <button type="button" aria-label="課程的說明" aria-describedby="tip-課程">i</button>
+            <div class="tip" role="tooltip" id="tip-課程"><dl>
+            <dt>本系代碼</dt><dd>課號前兩碼，例如資訊系是 F7。留空會用你修最多課的系所判斷。</dd>
+            <dt>課程與作業資料</dt><dd>加退選後，如果課程清單還是舊的，按「重新抓取」，下次打開 Moodle 就會更新。</dd>
+            </dl></div>
+          </div>
+        </div>
+        <div class="cells">
+          <label class="cell">
+            <span>本系代碼</span>
+            <input type="text" name="dept" maxlength="2" placeholder="自動" autocomplete="off">
+          </label>
+          <div class="cell">
+            <span>課程與作業資料</span>
+            <button type="button" class="action" id="clear-cache" aria-label="重新抓取課程與作業">重新抓取</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- The three switches belong to #settings-form through their form attribute. -->
+    <section id="features-panel" role="tabpanel" aria-labelledby="features-tab" hidden>
+      <div class="head">
+          <h2>一般</h2>
+          <div class="info">
+            <button type="button" aria-label="一般的說明" aria-describedby="tip-一般">i</button>
+            <div class="tip" role="tooltip" id="tip-一般"><dl>
+            <dt>保持登入</dt><dd>只要有 Moodle 分頁開著，閒置每 45 分鐘連線一次，避免閒置 2 小時被登出。共用電腦請不要開。</dd>
+            <dt>點標題回個人化首頁</dt><dd>Moodle 每一頁左上角的「The Greater M」可以點。開啟時會帶你到自己的個人化首頁，關閉時會到學校的 Moodle 網站首頁。</dd>
+            </dl></div>
+          </div>
+        </div>
+      <div class="cells three">
+        <label class="cell">
+          <span>深色模式</span>
+          <input type="checkbox" name="dark" form="settings-form">
+        </label>
+        <label class="cell">
+          <span>保持登入</span>
+          <input type="checkbox" name="keepAlive" form="settings-form">
+        </label>
+        <label class="cell">
+          <span>點標題回個人化首頁</span>
+          <input type="checkbox" name="brandToDashboard" form="settings-form">
+        </label>
+      </div>
+
+      <form id="connect-form" autocomplete="off">
+        <div class="head">
+          <h2>背景更新</h2>
+          <div class="info">
+            <button type="button" aria-label="背景更新的說明" aria-describedby="tip-背景更新">i</button>
+            <div class="tip" role="tooltip" id="tip-背景更新"><dl>
+            <dt>更新</dt><dd>Chrome 開著時，每 2 小時更新作業、繳交狀態和公告並通知。</dd>
+            <dt>帳號安全</dt><dd id="connect-help">密碼不會儲存，但連結後這台電腦能存取你的帳號，共用電腦請不要連結。</dd>
+            </dl></div>
+          </div>
+        </div>
+        <div class="cell" id="connected" hidden>
+          <span><span id="account-name"></span><small id="account-status"></small></span>
+          <button type="button" class="action" id="disconnect">中斷連結</button>
+        </div>
+        <div id="disconnected" hidden>
+          <small id="revoke" role="status" hidden>這台電腦上的 token 已刪除，但 Moodle 仍然接受它。要讓它完全失效，請到<a href="https://moodle.ncku.edu.tw/user/preferences.php" target="_blank" rel="noopener noreferrer">偏好設定 → 安全金鑰</a>重設（手機 App 也會登出）。</small>
+          <small id="expired" hidden>先前的連結已失效，請重新登入。</small>
+          <div class="signin">
+            <label>Moodle 帳號
+              <input type="text" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            </label>
+            <label>密碼
+              <input type="password" name="password" autocomplete="off" required aria-describedby="connect-help">
+            </label>
+            <button type="submit" class="action" id="connect">連結</button>
+          </div>
+          <small id="connect-error" role="alert"></small>
+        </div>
+      </form>
+    </section>
+
+    <section id="links-panel" role="tabpanel" aria-labelledby="links-tab" hidden>
+      <nav class="cells" aria-label="專案連結">
+        <a class="cell" href="https://github.com/RogerH0711/TheGreatM" target="_blank" rel="noopener noreferrer">
+          <span>The Great M<small>RogerH0711/TheGreatM，這個版本由此修改</small></span>
+        </a>
+        <a class="cell" href="https://github.com/jackaopen/TheBetterM" target="_blank" rel="noopener noreferrer">
+          <span>TheBetterM<small>jackaopen/TheBetterM，最初的原專案</small></span>
+        </a>
+      </nav>
+    </section>
+  </main>
+  <script src="core.js"></script>
+  <script src="token-api.js"></script>
+  <script src="setting.js"></script>
+  <script src="options.js"></script>
+  <script src="options-account.js"></script>
+  <script src="options-tabs.js"></script>
+</body>
+</html>
