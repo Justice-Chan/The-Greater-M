@@ -83,12 +83,14 @@
 
 只支援桌面版 Chrome，需要用「載入未封裝項目」安裝。
 
-1. 下載或 clone 這個 repo。
+1. 到 [Releases](https://github.com/Justice-Chan/The-Greater-M/releases/latest) 下載 `The-Greater-M-<版本>.zip` 並解壓縮，把 `The-Greater-M` 資料夾放到不會刪掉的地方。Chrome 每次都從這裡讀取，刪掉或搬走就會失效。
 2. 打開 `chrome://extensions`，開啟右上角的「開發人員模式」。
-3. 按「載入未封裝項目」，選 [`src`](./src) 資料夾。
-4. 如果之前裝過原版的 TheBetterM，請先停用它，不然兩個版本會重複套用。
+3. 按「載入未封裝項目」，選 `The-Greater-M` 資料夾，再重新整理 Moodle 頁面。
+4. 如果之前裝過 TheBetterM、The Great M 或 NCKU Moodle Keeper，請先停用，不然會重複套用。
 
-更新程式碼之後，在 `chrome://extensions` 按擴充功能卡片上的重新整理，再重新整理 Moodle 頁面。
+**更新**：不會自動更新。下載新版的 zip，用新的資料夾取代舊的，在 `chrome://extensions` 按擴充功能卡片上的重新整理，再重新整理 Moodle 頁面。設定會保留。
+
+想改程式的話，clone 這個 repo，第 3 步改選 [`src`](./src) 資料夾。
 
 > [!NOTE]
 > macOS 要在「系統設定 → 通知 → Google Chrome」允許通知，系統通知才會出現。
