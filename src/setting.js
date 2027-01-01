@@ -46,8 +46,9 @@
       course-resources`
   };
 
-  function markBody() {
-    const { classList, id } = document.body;
+  /** The classes our theme needs on <body>; also used for the framed dashboard (frontpage.js). */
+  function markBody(body = document.body) {
+    const { classList, id } = body;
     classList.add('moodle-ncku-edu-tw');
     for (const [name, pages] of Object.entries(PAGE_GROUPS)) {
       if (pages.split(/\s+/).some(page => id === 'page-' + page)) classList.add(name);
@@ -89,6 +90,7 @@
   extension.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && 'themeSettings' in changes) applyMode(changes.themeSettings.newValue);
   });
+  (globalThis.TBM ??= {}).markBody = markBody;
   whenBody(markBody);
   // Whatever happens above, never keep the page hidden for longer than this.
   setTimeout(reveal, REVEAL_AFTER_MS);

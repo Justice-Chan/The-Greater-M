@@ -49,6 +49,43 @@ html.tbm-courses-ready body#page-site-index .block_course_list { display: none !
 .tbm-fold { border-top: 1px solid var(--tbm-line); }
 .tbm-fold[open] { padding-bottom: 20px; }
 
+/* Moodle's own blocks that are shown elsewhere. */
+.tbm-moved { display: none !important; }
+
+/* The dashboard's calendar and course overview on the front page (frontpage.js): a frame as tall
+ * as its content, and inside it only the blocks, without the page around them. */
+.tbm-frame { display: block; width: 100%; height: 0; border: 0; visibility: hidden; }
+.tbm-frame-ready { visibility: visible; }
+.tbm-frame-note { margin: 0; color: var(--tbm-muted); font-size: 14px; }
+@layer nm-layout {
+  html.tbm-framed { overflow: hidden; }
+  html.tbm-framed .tbm-frame-path {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+  /* flow-root: margins at either end count towards the height the frame is given. */
+  html.tbm-framed body.tbm-frame-path { display: flow-root !important; background: var(--tbm-page) !important; }
+  html.tbm-framed .tbm-framed-block.block.card {
+    margin: 0 0 16px !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  html.tbm-framed .tbm-framed-block.block.card > .card-body { padding: 0 !important; }
+  html.tbm-framed [data-flexitour] { display: none !important; }
+}
+
 /* Spacer <br>s Moodle leaves between the front page sections. */
 body#page-site-index #region-main [role="main"] > br { display: none; }
 

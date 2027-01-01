@@ -74,7 +74,16 @@
     return view;
   };
 
-  const FOLDS = ['sorting', 'past', 'overview', 'calendar', 'shortcuts', 'info', 'news', 'site-courses', 'done'];
+  // What 更多 holds on each home page, in order: the user's own lists on the dashboard, Moodle's
+  // parts on the site's front page.
+  const MORE = {
+    'page-my-index': { hint: '課程分類、已繳交的作業', folds: ['sorting', 'done'] },
+    'page-site-index': {
+      hint: '學校連結、行事曆、課程總覽、過去學期',
+      folds: ['shortcuts', 'calendar', 'overview', 'past', 'info', 'news', 'site-courses']
+    }
+  };
+  const ALWAYS_CLOSED = ['calendar', 'overview']; // opening these loads a page (frontpage.js)
   let openFolds = null; // key → open, remembered across visits (storage key `foldOpen`)
 
   function remember(details, key) {
@@ -88,14 +97,18 @@
     });
   }
 
-  /** The collapsed section `key` inside 更多, created on first use. Returns its <details>. */
+  /**
+   * The collapsed section `key` inside 更多, created on first use. Returns its <details>, or
+   * null if this page does not have that section.
+   */
   TBM.homeFold = function (key, title, ...nodes) {
     const home = homeRoot();
-    if (!home) return null;
+    const { hint, folds } = MORE[document.body.id] ?? {};
+    if (!home || !folds.includes(key)) return null;
     let more = home.parentElement.querySelector(':scope > .tbm-more');
     if (!more) {
       more = TBM.el('details', { class: 'tbm-more' },
-        TBM.el('summary', {}, '更多', TBM.el('span', {}, '課程分類、過去學期、行事曆、學校連結')),
+        TBM.el('summary', {}, '更多', TBM.el('span', {}, hint)),
         TBM.el('div', { class: 'tbm-more-body' }));
       home.after(more);
       remember(more, 'more');
@@ -104,9 +117,9 @@
     let fold = body.querySelector(`:scope > [data-fold="${key}"]`);
     if (!fold) {
       fold = TBM.el('details', { class: 'tbm-fold', 'data-fold': key }, TBM.el('summary', {}));
-      const next = [...body.children].find(other => FOLDS.indexOf(other.dataset.fold) > FOLDS.indexOf(key));
+      const next = [...body.children].find(other => folds.indexOf(other.dataset.fold) > folds.indexOf(key));
       body.insertBefore(fold, next ?? null);
-      remember(fold, key);
+      if (!ALWAYS_CLOSED.includes(key)) remember(fold, key);
     }
     fold.firstElementChild.replaceChildren(...[title].flat().filter(Boolean));
     fold.append(...nodes);

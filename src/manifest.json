@@ -79,6 +79,12 @@
       "resources": [
         "assets/default-avatar.svg",
         "styles/components.css",
+        "styles/theme.css",
+        "styles/interface.css",
+        "styles/pages.css",
+        "styles/modes.css",
+        "styles/tokens.css",
+        "styles/features.css",
         "assets/icon.svg"
       ]
     },

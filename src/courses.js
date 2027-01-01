@@ -115,9 +115,10 @@
   function renderPast() {
     const past = [...groups.past, { semester: null, courses: groups.other }].filter(group => group.courses.length > 0);
     if (past.length === 0) return;
-    pastView ??= foldView('past');
     const count = past.reduce((sum, group) => sum + group.courses.length, 0);
     const fold = TBM.homeFold('past', `過去學期的課程（${count}）`);
+    if (!fold) return;
+    pastView ??= foldView('past');
     if (!fold.contains(pastView.host)) fold.append(pastView.host);
     TBM.redraw(pastView, past.map(group => el('section', { class: 'past group' },
       el('h4', {}, TBM.formatSemester(group.semester)),
@@ -127,8 +128,9 @@
   /** Moodle does not know 必修 from 選修; whoever wants the list ordered by it says so here. */
   function renderSorting() {
     if (groups.current.length === 0) return;
-    sortView ??= foldView('sorting');
     const fold = TBM.homeFold('sorting', '調整課程分類與順序');
+    if (!fold) return;
+    sortView ??= foldView('sorting');
     if (!fold.contains(sortView.host)) fold.append(sortView.host);
     TBM.redraw(sortView, el('section', { class: 'sorting' },
       el('p', {}, 'Moodle 沒有必修的資料，本系的課會先算成選修，請在這裡標出必修。'),

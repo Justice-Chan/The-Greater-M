@@ -35,10 +35,10 @@ h2, h3 { font-family: var(--tbm-serif); font-weight: 400; }
 .rows :is(.name, .course) { display: block; overflow-wrap: anywhere; }
 .rows .status { color: var(--tbm-muted); font-size: 13px; }
 .rows .quiet { justify-self: end; white-space: nowrap; }
-/* 不用理 stays out of the way until the row is pointed at; touch screens always show it. */
+/* 不用理 and 隱藏 stay out of the way until the row is pointed at; touch screens always show them. */
 @media (hover: hover) {
-  :host(.tbm-host--work) .rows .quiet { opacity: 0; }
-  :host(.tbm-host--work) .rows li:hover .quiet, :host(.tbm-host--work) .rows .quiet:focus-visible { opacity: 1; }
+  :is(:host(.tbm-host--work) .rows, .news) li .quiet { opacity: 0; }
+  :is(:host(.tbm-host--work) .rows, .news) li:hover .quiet, :is(:host(.tbm-host--work) .rows, .news) li .quiet:focus-visible { opacity: 1; }
 }
 .more { display: block; margin-top: 10px; }
 .undo { margin-top: 10px; color: var(--tbm-muted); font-size: 13px; }
@@ -48,14 +48,15 @@ h2, h3 { font-family: var(--tbm-serif); font-weight: 400; }
 :is(.news, .courses) h3 { padding-bottom: 8px; border-bottom: 1px solid var(--tbm-ink); font-size: 24px; line-height: 1.3; }
 :is(.news, .courses) li { border-top: 1px solid var(--tbm-line); }
 .news li:first-child { border-top: 0; }
-.news li a { display: block; padding: 9px 0; }
+.news li { display: flex; align-items: baseline; gap: 16px; }
+.news li a { flex: 1; min-width: 0; padding: 9px 0; }
 .news li a:hover { text-decoration: none; }
 .news li a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 .news :is(.name, .course) { display: block; overflow-wrap: anywhere; }
 .news .unread .name { font-weight: 600; }
 .news .hint { padding-top: 11px; color: var(--tbm-muted); font-size: 14px; }
 .news .hint + .actions { border-top: 0; }
-.news .actions { display: flex; gap: 18px; padding-top: 8px; border-top: 1px solid var(--tbm-line); }
+.news .actions { display: flex; flex-wrap: wrap; gap: 2px 18px; padding-top: 8px; border-top: 1px solid var(--tbm-line); }
 
 /* Titles sit on an ink rule; group names stand in a gutter to the left of their rows. */
 .group { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 20px; border-top: 1px solid var(--tbm-line); }

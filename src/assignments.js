@@ -94,11 +94,12 @@
 
   function renderDone(done, now) {
     if (done.length === 0 && !doneView) return;
+    const fold = TBM.homeFold('done', `已繳交與其他（${done.length}）`);
+    if (!fold) return;
     if (!doneView) {
       doneView = TBM.createShadowHost('done');
       doneView.ready.then(() => { doneView.host.hidden = false; });
     }
-    const fold = TBM.homeFold('done', `已繳交與其他（${done.length}）`);
     if (!fold.contains(doneView.host)) fold.append(doneView.host);
     fold.hidden = done.length === 0;
     TBM.redraw(doneView, el('ul', { class: 'rows' },

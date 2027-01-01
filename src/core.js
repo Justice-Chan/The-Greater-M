@@ -379,7 +379,7 @@
       for (const item of list) {
         if (item.time < oldest) continue;
         const old = known.get(item.id);
-        const entry = { ...item, forumId, unread: old ? old.unread : !baseline };
+        const entry = { ...item, forumId, unread: old ? old.unread : !baseline, ...(old?.hidden && { hidden: true }) };
         items.push(entry);
         if (!old && !baseline) added.push(entry);
       }
@@ -391,8 +391,14 @@
     return { value: { items, forums }, added };
   }
 
-  function recentNews(items, now) {
-    return items.filter(item => item.time * 1000 > now - NEWS_DAYS * DAY);
+  /** The announcements to list, or with `hidden` the recent ones the user has hidden. */
+  function recentNews(items, now, { hidden = false } = {}) {
+    return items.filter(item => item.time * 1000 > now - NEWS_DAYS * DAY && !!item.hidden === hidden);
+  }
+
+  /** The cached value with `ids` hidden or brought back. */
+  function hideNews(value, ids, hidden) {
+    return { ...value, items: value.items.map(item => ids.includes(item.id) ? { ...item, hidden } : item) };
   }
 
   /** The cached value with `ids` read, or null when that changes nothing. */
@@ -570,7 +576,7 @@
 
   Object.assign(TBM, {
     moodleUrl, decodeEntities, simplifyEvent,
-    NEWS_DAYS, currentCourses, simplifyNews, mergeNews, recentNews, markNewsRead, formatPosted,
+    NEWS_DAYS, currentCourses, simplifyNews, mergeNews, recentNews, markNewsRead, hideNews, formatPosted,
     simplifyAssignment, assignmentSettled, assignmentGroups, assignmentLabel, toggleIgnored,
     parseCourseName, cleanEventName, selectDeadlines, urgency, assignmentId,
     formatDue, formatRemaining, pruneDismissed, homeWork, hideWork,

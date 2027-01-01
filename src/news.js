@@ -19,6 +19,17 @@
     if (value) await ext.storage.local.set({ 'cache:news': { ...entry, value } });
   }
 
+  async function setHidden(ids, hidden) {
+    if (!TBM.alive()) return;
+    const { 'cache:news': entry } = await ext.storage.local.get({ 'cache:news': null });
+    if (entry) await ext.storage.local.set({ 'cache:news': { ...entry, value: TBM.hideNews(entry.value, ids, hidden) } });
+  }
+
+  /** A text button that runs `action` (async). */
+  function quiet(key, label, action, attrs = {}) {
+    return el('button', { type: 'button', class: 'quiet', 'data-key': key, onclick: () => action().catch(console.warn), ...attrs }, label);
+  }
+
   function row(item, now) {
     const read = () => { if (item.unread) markRead([item.id]).catch(console.warn); };
     return el('li', { class: item.unread ? 'unread' : null },
@@ -28,7 +39,8 @@
       },
         el('span', { class: 'name' }, item.title),
         el('span', { class: 'course' },
-          [item.unread && '新', item.exam && '考試', item.course, TBM.formatPosted(item.time, now)].filter(Boolean).join(' · '))));
+          [item.unread && '新', item.exam && '考試', item.course, TBM.formatPosted(item.time, now)].filter(Boolean).join(' · '))),
+      !item.unread && quiet('hide:' + item.id, '隱藏', () => setHidden([item.id], true), { 'aria-label': `隱藏：${item.title}` }));
   }
 
   /** Shown in place of the list when there is nothing to list. */
@@ -42,34 +54,34 @@
       el('p', { class: 'hint' }, status?.error === 'invalidtoken'
         ? '帳號連結已失效，重新連結後才會更新公告。' : '連結 Moodle 帳號後，這裡會顯示各課程的最新公告。'),
       el('p', { class: 'actions' },
-        el('button', {
-          type: 'button', class: 'quiet', 'data-key': 'settings',
-          onclick: () => { if (TBM.alive()) ext.runtime.sendMessage({ type: 'tbm:settings' }).catch(console.warn); }
-        }, '前往設定'),
-        el('button', {
-          type: 'button', class: 'quiet', 'data-key': 'hide',
-          onclick: () => { if (TBM.alive()) ext.storage.local.set({ newsHintHidden: true }).catch(console.warn); }
-        }, '不顯示這塊'))
+        quiet('settings', '前往設定', async () => { if (TBM.alive()) await ext.runtime.sendMessage({ type: 'tbm:settings' }); }),
+        quiet('hide', '不顯示這塊', async () => { if (TBM.alive()) await ext.storage.local.set({ newsHintHidden: true }); }))
     ];
   }
 
   function render() {
     if (!view) return;
     const now = Date.now();
-    const items = TBM.recentNews(state['cache:news']?.value.items ?? [], now);
+    const all = state['cache:news']?.value.items ?? [];
+    const items = TBM.recentNews(all, now);
+    const hidden = TBM.recentNews(all, now, { hidden: true });
     const unread = items.filter(item => item.unread);
+    const read = items.filter(item => !item.unread);
     const shown = expanded ? items : items.slice(0, MAX_ITEMS);
     TBM.redraw(view, el('section', { class: 'news', 'aria-label': '課程公告' },
       el('h3', {}, unread.length > 0 ? '新公告' : '公告'),
-      items.length === 0 ? emptyNote() : [el('ul', {}, shown.map(item => row(item, now))), el('p', { class: 'actions' },
+      items.length === 0 && hidden.length === 0 ? emptyNote() : [
+        items.length > 0 ? el('ul', {}, shown.map(item => row(item, now))) : el('p', { class: 'hint' }, '公告都隱藏了。'),
+        el('p', { class: 'actions' },
         items.length > MAX_ITEMS && el('button', {
           type: 'button', class: 'quiet', 'data-key': 'all', 'aria-expanded': String(expanded),
           onclick: () => { expanded = !expanded; render(); }
         }, expanded ? '收合' : `看全部 ${items.length} 則`),
-        unread.length > 0 && el('button', {
-          type: 'button', class: 'quiet', 'data-key': 'read', onclick: () => markRead(unread.map(item => item.id)).catch(console.warn)
-        }, '全部標為已讀'))]));
-    view.host.hidden = !ready || (items.length === 0 && !state.backgroundAccount && state.newsHintHidden);
+        unread.length > 0 && quiet('read', '全部標為已讀', () => markRead(unread.map(item => item.id))),
+        read.length > 0 && quiet('hide-read', '隱藏已讀', () => setHidden(read.map(item => item.id), true)),
+        hidden.length > 0 && quiet('restore', `找回隱藏的 ${hidden.length} 則`, () => setHidden(hidden.map(item => item.id), false)))
+      ]));
+    view.host.hidden = !ready || (items.length + hidden.length === 0 && !state.backgroundAccount && state.newsHintHidden);
   }
 
   TBM.onReady(async () => {
