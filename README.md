@@ -1,8 +1,14 @@
+<div align="center">
+
 # The Greater M
 
-讓成大 Moodle 更好找課、不漏作業的 Chrome 擴充功能。
+**讓成大 Moodle 更好找課、不漏作業的 Chrome 擴充功能。**
+
+從 [RogerH0711/TheGreatM](https://github.com/RogerH0711/TheGreatM) 改出來的版本，最初的原專案是 [jackaopen/TheBetterM](https://github.com/jackaopen/TheBetterM)。個人化首頁只留要交的作業、最新公告和本學期課程；學校連結、行事曆等其他內容放在首頁。
 
 **[下載最新版](https://github.com/Justice-Chan/The-Greater-M/releases/latest)**
+
+</div>
 
 ## 功能
 
