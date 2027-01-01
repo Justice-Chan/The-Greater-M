@@ -318,7 +318,11 @@ globalThis.tbmDebug = {
 
 const FETCH_MS = FETCH_MINUTES * 60 * 1000;
 // Installed, updated or reloaded: the new version may need data the old one did not fetch.
-chrome.runtime.onInstalled.addListener(() => { reconcileSync(); sync(); refresh(); });
+chrome.runtime.onInstalled.addListener(() => {
+  // Left in storage by older versions.
+  chrome.storage.local.remove(['customBackground', 'customHeader', 'drawerTab', 'drawerPastOpen', 'toastShownFor']).catch(console.warn);
+  reconcileSync(); sync(); refresh();
+});
 chrome.runtime.onStartup.addListener(() => { reconcileSync(); sync(); refresh(FETCH_MS); });
 
 chrome.runtime.onMessage.addListener((message, sender) => {

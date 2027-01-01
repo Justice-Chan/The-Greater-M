@@ -77,7 +77,7 @@
     const copyMode = () => { html.dataset.bgtheme = document.documentElement.dataset.bgtheme ?? 'light'; };
     copyMode();
     new MutationObserver(copyMode).observe(document.documentElement, { attributeFilter: ['data-bgtheme'] });
-    const styles = TBM.ext.runtime.getManifest().content_scripts[0].css.map(path => {
+    const styles = [...TBM.ext.runtime.getManifest().content_scripts[0].css, 'styles/dark.css'].map(path => {
       const link = doc.createElement('link');
       link.rel = 'stylesheet';
       link.href = TBM.ext.runtime.getURL(path);

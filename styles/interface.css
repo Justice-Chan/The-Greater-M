@@ -196,8 +196,7 @@
   /* Tabs are a single divider row. Preserve native active/disabled/collapse states. */
 
   /* Use one rhythm for reading widgets without relocating interactive components. */
-  body:is(.tbm-p-read, #_):not(.editing):not(:has(form.mform:not(body#page-search-index form),
-    .editor_atto_wrap, .tox-tinymce, [contenteditable="true"], .filemanager)) :is(.dashboard-card,
+  body:is(.tbm-p-read, #_):not(.editing):not(.tbm-form, html body form#_._) :is(.dashboard-card,
     .course-content li.section.main, .forumpost, .course_category_tree .category[data-depth="1"]) {
     border-radius: var(--nm-radius, 10px); box-shadow: none; margin-block: 16px; }
   body:is(.tbm-p-user, #_):not(.editing) .profile_tree { display: grid; grid-template-columns: repeat(2,
@@ -399,8 +398,7 @@ body.moodle-ncku-edu-tw .filemanager-container.card :is(.fp-pathbar, .dndupload-
   /* Shared radius; drawer fields and attendance inputs retain their old scope. */
   body.moodle-ncku-edu-tw .btn-primary:not(:where(.editor_atto_wrap, .tox-tinymce, [contenteditable="true"], .filemanager, .filepicker) *),
   body.moodle-ncku-edu-tw .btn-secondary:not(:where(.editor_atto_wrap, .tox-tinymce, [contenteditable="true"], .filemanager, .filepicker) *),
-  body#page-search-index:not(.editing):not(:has(.editor_atto_wrap, .tox-tinymce, [contenteditable="true"],
-    .filemanager)) #region-main .btn-primary,
+  body#page-search-index:not(.editing):not(.tbm-form) #region-main .btn-primary,
   body.moodle-ncku-edu-tw:not(.editing) .drawer :is(.form-control, .btn),
   body#page-login-index :is(#loginbtn, #guestlogin .btn),
   body:is(.tbm-p-user, #_):not(.editing) #region-main :is(.btn-primary,
@@ -425,8 +423,7 @@ body.moodle-ncku-edu-tw .filemanager-container.card :is(.fp-pathbar, .dndupload-
     background-color: #474944; border-color: #474944;
   }
 
-  body#page-search-index:not(.editing):not(:has(.editor_atto_wrap, .tox-tinymce, [contenteditable="true"],
-    .filemanager)) #region-main .btn-primary {
+  body#page-search-index:not(.editing):not(.tbm-form) #region-main .btn-primary {
     background: #252522; border-color: #252522; color: white;
   }
 

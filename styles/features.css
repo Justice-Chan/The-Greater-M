@@ -66,6 +66,7 @@ html.tbm-home-ready body#page-site-index .block_course_list { display: none !imp
   html.tbm-framed .tbm-frame-path {
     display: block !important;
     position: static !important;
+    float: none !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -87,6 +88,9 @@ html.tbm-home-ready body#page-site-index .block_course_list { display: none !imp
     background: transparent !important;
   }
   html.tbm-framed .tbm-framed-block.block.card > .card-body { padding: 0 !important; }
+  /* The calendar and its neighbours were made for a side column: one in the middle of the page. */
+  html.tbm-framed #block-region-side-pre .tbm-framed-block.block.card { max-width: 420px !important; margin: 0 auto 24px !important; }
+  html.tbm-framed #block-region-side-pre .minicalendar { max-width: none !important; }
   html.tbm-framed [data-flexitour] { display: none !important; }
 }
 
@@ -201,7 +205,7 @@ html.tbm-pending body:is(#page-site-index, #page-my-index) #region-main {
 /* Sticky needs every ancestor to let it overflow; the theme scrolls #region-main itself.
  * (Course pages only; an earlier layer's !important wins over the theme's.) */
 @layer nm-layout {
-  body[id^="page-course-view"]:has(.tbm-host--toc) #region-main { overflow: visible !important; }
+  body[id^="page-course-view"].tbm-toc #region-main { overflow: visible !important; }
 }
 /* Jumping to a section leaves it below the navbar and the contents bar. */
 body[id^="page-course-view"] .course-content li.section.main { scroll-margin-top: 124px; }

@@ -652,7 +652,7 @@
 
   /* Standalone Bootstrap utilities share this shell, but have no Moodle page ID.
    * Keep its palette and table reset separate from course containers and widgets. */
-  body.moodle-ncku-edu-tw:has(> .navbar.navbar-custom) {
+  body.moodle-ncku-edu-tw.tbm-own-navbar.tbm-own-navbar {
     --nm-ink: #252522;
     --nm-muted: #5f6263;
     --nm-accent: #252522;

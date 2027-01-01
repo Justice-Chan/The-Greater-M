@@ -122,6 +122,7 @@
 ## 資料與權限
 
 - 資料存在你自己的瀏覽器（`chrome.storage.local`）。設定、課程分類和標成「不用理」的作業另外會透過 Chrome 的同步功能（`chrome.storage.sync`）同步到你登入同一個 Google 帳號的其他電腦；課程、作業、繳交狀態和公告的快取，以及背景更新用的 token 都不會同步。
+- 目前是淺色還是深色，另外在 Moodle 網站的 `localStorage` 記一份（只有 `light` 或 `dark`），頁面一開始就能用對的顏色。
 - 擴充功能只會跟 `moodle.ncku.edu.tw` 連線，不會把資料傳到其他地方。（另外安裝的 `apps-script/` 會把資料寫進你自己的 Google 試算表。）
 - 驗證碼辨識會在 `ncku.edu.tw` 底下的網站執行，但只在登入頁找驗證碼圖片並填入，不讀取也不送出其他內容。
 - 沒有開啟背景更新時，背景程式完全不連 Moodle。通知用的是你上次開 Moodle 時存下的作業資料，所以要開過 Moodle，資料才會更新。
@@ -155,7 +156,7 @@
 | `apps-script/` | 把 Moodle 資料放進試算表的 Google Apps Script，不會包進擴充功能。解析課名、判斷考試的規則跟 `src/core.js` 各有一份，改的時候兩邊都要改 |
 | `src/setting.js` | 套用深淺模式、標記頁面分組（`tbm-p-*`）、決定頁面何時顯示 |
 | `src/captsolver.js` | 驗證碼辨識（原專案） |
-| `styles/` | 樣式的原始檔，改這裡。原專案的主題樣式；`features.css` 與 `components.css` 是新功能的樣式，`tokens.css` 是兩邊、小視窗和設定頁共用的顏色與字體 |
+| `styles/` | 樣式的原始檔，改這裡。原專案的主題樣式；`features.css` 與 `components.css` 是新功能的樣式，`tokens.css` 是兩邊、小視窗和設定頁共用的顏色與字體，`dark.css` 只在深色模式載入 |
 | `src/styles/` | 由 `python3 tools/build_css.py` 產生的壓縮版，不要直接改 |
 
 新元件放在 Shadow DOM 裡，因為原本的深色模式 CSS 寫在 `@layer` 裡又加了 `!important`，從外面蓋不過去。

@@ -90,12 +90,8 @@
     }
   };
 
-  /** Run `fn` once the DOM is ready. */
+  /** Run `fn` once the page's content is there; Moodle's own scripts may still be loading. */
   TBM.onReady = function (fn) {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', fn, { once: true });
-    } else {
-      fn();
-    }
+    TBM.contentParsed.then(fn).catch(console.warn);
   };
 })(globalThis.TBM ??= {});

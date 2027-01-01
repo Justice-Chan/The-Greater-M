@@ -83,6 +83,7 @@
         "styles/interface.css",
         "styles/pages.css",
         "styles/modes.css",
+        "styles/dark.css",
         "styles/tokens.css",
         "styles/features.css",
         "assets/icon.svg"

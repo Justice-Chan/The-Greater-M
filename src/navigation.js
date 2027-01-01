@@ -31,18 +31,14 @@
     const brand = document.querySelector('.navbar a.navbar-brand');
     // Is link object, if not, return
     if (!(brand instanceof HTMLAnchorElement)) return;
-    const RedirToDashsetting = await extension.storage.local.get({
-      dashboardRedirToDash: true
-    });
-
-    if (RedirToDashsetting.dashboardRedirToDash)brand.href = dashboardURL;
-    else brand.href = moodleOrigin
-
     const mark = document.createElement('img');
     mark.className = 'tbm-brand-mark';
     mark.src = extension.runtime.getURL('assets/icon.svg');
     mark.alt = '';
     brand.querySelector('span.site-name')?.replaceChildren(mark, 'The Greater M');
+
+    const { dashboardRedirToDash } = await extension.storage.local.get({ dashboardRedirToDash: true });
+    brand.href = dashboardRedirToDash ? dashboardURL : moodleOrigin;
   }
 
 
@@ -62,7 +58,6 @@
   function initializeNavigation() {
     updateSyllabusLinks();
     placeTourLink();
-    updateBrand();
     setupcaptsolver();
   }
 
@@ -98,6 +93,7 @@
 
 
 
+  TBM.onReady(updateBrand);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializeNavigation, { once: true });
   } else {

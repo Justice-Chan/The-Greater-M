@@ -88,6 +88,7 @@
     }, { passive: true });
 
     main.prepend(toc.host);
+    document.body.classList.add('tbm-toc');
     toc.ready.then(() => { toc.host.hidden = false; track(); });
   }
 
