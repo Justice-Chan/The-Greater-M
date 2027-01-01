@@ -64,7 +64,7 @@ clone 之後，在「載入未封裝項目」選 [`src`](./src)。大部分檔�
 
 ## 致謝與授權
 
-授權是 [GPL-3.0](./LICENSE)，跟原專案相同。
+授權是 [GPL-3.0](./LICENSE)。
 
 - [jackaopen/TheBetterM](https://github.com/jackaopen/TheBetterM)：最初的原專案，介面樣式、驗證碼辨識和整體架構都來自這裡。
 - [RogerH0711/TheGreatM](https://github.com/RogerH0711/TheGreatM)：這個版本的直接來源，首頁資料、提醒和背景更新等大部分功能都來自這裡。
