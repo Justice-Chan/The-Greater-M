@@ -1,5 +1,5 @@
-// This semester's courses on the home pages, and under 更多 the past semesters and the
-// 必修 / 選修 / 通識 choices (they order the list here, in the switcher and in the popup).
+// This semester's courses on the dashboard, and under 更多 the 必修 / 選修 / 通識 choices (they
+// order the list here, in the switcher and in the popup). Past semesters go on the front page.
 (function (TBM) {
   const ext = TBM.ext;
   const el = TBM.el;
@@ -101,8 +101,7 @@
         el('ul', { 'aria-label': title }, courses.map(course => courseRow(course, counts[course.id])))))));
     view.host.hidden = !ready || parts.length === 0;
     if (!ready) return;
-    // Our list replaces Moodle's 我的課程 block; hide that only once ours is shown.
-    document.documentElement.classList.toggle('tbm-courses-ready', parts.length > 0);
+    document.documentElement.classList.toggle('tbm-home-ready', parts.length > 0);
     document.documentElement.classList.remove('tbm-pending'); // see setting.js
   }
 
@@ -164,10 +163,10 @@
   }
 
   function render({ lists = true } = {}) {
-    if (!groups || !view) return;
+    if (!groups) return;
     const counts = deadlines();
     shownSignature = signature(counts);
-    renderCourses(counts);
+    if (view) renderCourses(counts);
     if (!lists) return; // redrawing would close an open select
     renderPast();
     renderSorting();
@@ -218,7 +217,7 @@
       key: 'courses2',
       ttlMs: CACHE_TTL_MS,
       fetcher: fetchCourses,
-      force: document.body.id === 'page-my-index',
+      force: TBM.isDashboard(),
       render: setCourses
     });
   });

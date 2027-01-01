@@ -24,9 +24,9 @@
     return !!body && !body.matches('.pagelayout-embedded, .pagelayout-popup');
   };
 
-  /** The site front page and the dashboard, where the course grid lives. */
-  TBM.isHomePage = function () {
-    return ['page-site-index', 'page-my-index'].includes(document.body?.id);
+  /** 個人化首頁, where our own panels are (the site's front page keeps only Moodle's parts). */
+  TBM.isDashboard = function () {
+    return document.body?.id === 'page-my-index';
   };
 
   /** The course this page belongs to, from Moodle's body class; null on site pages (course-1). */

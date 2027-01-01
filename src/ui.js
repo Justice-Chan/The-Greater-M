@@ -52,44 +52,35 @@
     (root.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? root.querySelector('[data-key="undo"]') ?? root.querySelector('[data-key]'))?.focus({ preventScroll: true });
   };
 
-  // ----- home pages: assignments, announcements and courses on top, the rest under 更多 -----
+  // ----- home pages: our panels and 更多 on the dashboard, Moodle's own parts on the front page -----
 
-  function homeRoot() {
+  /** A panel on the dashboard, or null on any other page; features.css decides where each one goes. */
+  TBM.homeView = function (name) {
     const main = document.getElementById('region-main');
-    if (!main || !TBM.isHomePage()) return null;
+    if (!main || !TBM.isDashboard()) return null;
     let home = main.querySelector(':scope > .tbm-home');
     if (!home) {
       home = TBM.el('div', { class: 'tbm-home' });
       main.prepend(home);
     }
-    return home;
-  }
-
-  /** A component on the home pages; features.css decides where each one goes. */
-  TBM.homeView = function (name) {
-    const home = homeRoot();
-    if (!home) return null;
     const view = TBM.createShadowHost(name);
     home.append(view.host);
     return view;
   };
 
-  // What 更多 holds on each home page, in order: the user's own lists on the dashboard, Moodle's
-  // parts on the site's front page.
-  const MORE = {
-    'page-my-index': { hint: '課程分類、已繳交的作業', folds: ['sorting', 'done'] },
-    'page-site-index': {
-      hint: '學校連結、行事曆、課程總覽、過去學期',
-      folds: ['shortcuts', 'calendar', 'overview', 'past', 'info', 'news', 'site-courses']
-    }
+  // The sections of each home page, in order.
+  const FOLDS = {
+    'page-my-index': ['sorting', 'done'],
+    'page-site-index': ['shortcuts', 'calendar', 'overview', 'past', 'info', 'news', 'site-courses']
   };
+  const OPEN_AT_FIRST = ['shortcuts'];
   const ALWAYS_CLOSED = ['calendar', 'overview']; // opening these loads a page (frontpage.js)
   let openFolds = null; // key → open, remembered across visits (storage key `foldOpen`)
 
   function remember(details, key) {
     openFolds ??= TBM.ext.storage.local.get({ foldOpen: {} }).then(data => data.foldOpen ?? {}, () => ({}));
     openFolds.then(state => {
-      details.open = !!state[key];
+      details.open = state[key] ?? OPEN_AT_FIRST.includes(key);
       details.addEventListener('toggle', () => {
         state[key] = details.open;
         if (TBM.alive()) TBM.ext.storage.local.set({ foldOpen: state }).catch(console.warn);
@@ -97,23 +88,31 @@
     });
   }
 
+  /** What holds the sections: a closed 更多 under the dashboard's panels, the whole front page. */
+  function foldList() {
+    const main = document.getElementById('region-main');
+    const list = main?.querySelector('.tbm-folds');
+    if (list || !main) return list;
+    const made = TBM.el('div', { class: 'tbm-folds' });
+    if (TBM.isDashboard()) {
+      const more = TBM.el('details', { class: 'tbm-more' },
+        TBM.el('summary', {}, '更多', TBM.el('span', {}, '課程分類、已繳交的作業')), made);
+      main.querySelector(':scope > .tbm-home').after(more); // the panels are always made first
+      remember(more, 'more');
+    } else {
+      main.prepend(TBM.el('section', { class: 'tbm-front' }, TBM.el('h2', {}, '首頁'), made));
+    }
+    return made;
+  }
+
   /**
-   * The collapsed section `key` inside 更多, created on first use. Returns its <details>, or
-   * null if this page does not have that section.
+   * The collapsible section `key` of a home page, created on first use. Returns its <details>,
+   * or null if this page does not have that section.
    */
   TBM.homeFold = function (key, title, ...nodes) {
-    const home = homeRoot();
-    const { hint, folds } = MORE[document.body.id] ?? {};
-    if (!home || !folds.includes(key)) return null;
-    let more = home.parentElement.querySelector(':scope > .tbm-more');
-    if (!more) {
-      more = TBM.el('details', { class: 'tbm-more' },
-        TBM.el('summary', {}, '更多', TBM.el('span', {}, hint)),
-        TBM.el('div', { class: 'tbm-more-body' }));
-      home.after(more);
-      remember(more, 'more');
-    }
-    const body = more.lastElementChild;
+    const folds = FOLDS[document.body.id] ?? [];
+    const body = folds.includes(key) ? foldList() : null;
+    if (!body) return null;
     let fold = body.querySelector(`:scope > [data-fold="${key}"]`);
     if (!fold) {
       fold = TBM.el('details', { class: 'tbm-fold', 'data-fold': key }, TBM.el('summary', {}));

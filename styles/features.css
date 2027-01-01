@@ -8,10 +8,10 @@
 #page-header .headerbkg { display: none !important; }
 /* Without the banner, the front page header only repeats the site name. */
 body:is(#page-site-index, #page-my-index) #page-header { display: none !important; }
-/* Our course list replaces the front page's "我的課程" block once it is shown. */
-html.tbm-courses-ready body#page-site-index .block_course_list { display: none !important; }
+/* The dashboard's course list replaces the front page's "我的課程" block. */
+html.tbm-home-ready body#page-site-index .block_course_list { display: none !important; }
 
-/* The home pages: assignments across the top, then announcements beside the courses.
+/* The dashboard: assignments across the top, then announcements beside the courses.
  * Without announcements (background updates are off) the courses take the whole width. */
 .tbm-home {
   display: grid;
@@ -29,9 +29,12 @@ html.tbm-courses-ready body#page-site-index .block_course_list { display: none !
   .tbm-home > .tbm-host--work { grid-column: 1 / -1; }
 }
 
-/* Everything else on the home pages: one closed row, with sections inside (TBM.homeFold). */
+/* The rest (TBM.homeFold): on the dashboard one closed row with sections inside; the front page is
+ * nothing but the sections. */
+.tbm-front { max-width: 1040px; margin: 0 auto 32px; padding-top: 28px; font-size: 15px; }
+.tbm-front > h2 { margin: 0 0 20px; color: var(--tbm-ink); font-size: 36px; line-height: 1.25; }
 .tbm-more { max-width: 1040px; margin: 0 auto 32px; border-top: 1px solid var(--tbm-line); font-size: 15px; }
-.tbm-more summary {
+:is(.tbm-more, .tbm-fold) > summary {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -40,12 +43,13 @@ html.tbm-courses-ready body#page-site-index .block_course_list { display: none !
   cursor: pointer;
   list-style: none;
 }
-.tbm-more summary::-webkit-details-marker { display: none; }
-.tbm-more summary::after { content: "＋"; margin-left: auto; color: var(--tbm-muted); }
-.tbm-more details[open] > summary::after, .tbm-more[open] > summary::after { content: "－"; }
-.tbm-more summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-.tbm-more summary > span { color: var(--tbm-muted); font-size: 13px; }
-.tbm-more-body { padding-left: 24px; }
+:is(.tbm-more, .tbm-fold) > summary::-webkit-details-marker { display: none; }
+:is(.tbm-more, .tbm-fold) > summary::after { content: "＋"; margin-left: auto; color: var(--tbm-muted); }
+:is(.tbm-more, .tbm-fold)[open] > summary::after { content: "－"; }
+:is(.tbm-more, .tbm-fold) > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+:is(.tbm-more, .tbm-fold) > summary > span { color: var(--tbm-muted); font-size: 13px; }
+.tbm-more > .tbm-folds { padding-left: 24px; }
+.tbm-front > .tbm-folds { border-bottom: 1px solid var(--tbm-line); }
 .tbm-fold { border-top: 1px solid var(--tbm-line); }
 .tbm-fold[open] { padding-bottom: 20px; }
 
@@ -91,8 +95,8 @@ body#page-site-index #region-main [role="main"] > br { display: none; }
 
 /* Once the right column is folded away and our list replaces "我的課程",
  * hide the empty column and let the main region use the full width. */
-html.tbm-courses-ready body:is(#page-site-index, #page-my-index).tbm-side-folded [data-region="blocks-column"] { display: none !important; }
-html.tbm-courses-ready body:is(#page-site-index, #page-my-index).tbm-side-folded #region-main {
+html.tbm-home-ready body:is(#page-site-index, #page-my-index).tbm-side-folded [data-region="blocks-column"] { display: none !important; }
+html.tbm-home-ready body:is(#page-site-index, #page-my-index).tbm-side-folded #region-main {
   width: 100% !important;
   max-width: none !important;
   flex: 1 1 100% !important;
@@ -146,7 +150,7 @@ html.tbm-pending body:is(#page-site-index, #page-my-index) #region-main {
 /* ----- home pages: our panels sit on the page, not inside another card -----
  * The theme's dark rules are !important inside @layer nm-dark; an earlier layer wins. */
 @layer nm-layout {
-  html.tbm-courses-ready body:is(#page-site-index, #page-my-index) #region-main {
+  html.tbm-home-ready body:is(#page-site-index, #page-my-index) #region-main {
     padding: 4px 0 0 !important;
     border: 0 !important;
     background: transparent !important;

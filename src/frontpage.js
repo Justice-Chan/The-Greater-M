@@ -1,6 +1,6 @@
-// Everything Moodle puts on the home pages besides our own panels: on the front page it moves
-// into collapsed sections under 更多 (TBM.homeFold). The dashboard's blocks are listed there too,
-// and are not shown on the dashboard itself.
+// Everything Moodle puts on the home pages: on the front page it moves into collapsible sections
+// (TBM.homeFold), which are all that page shows. The dashboard's blocks are listed there too, and
+// are not shown on the dashboard itself.
 (function (TBM) {
   const el = TBM.el;
 
@@ -28,7 +28,7 @@
       document.getElementById('frontpage-category-names'),
       document.getElementById('coursesearch')?.closest('.box')
     ]);
-    // The right column: every block except "我的課程", which our course list replaces.
+    // The right column: every block except "我的課程", which the dashboard's course list replaces.
     if (fold('info', '校務資訊', [...document.querySelectorAll('#block-region-side-pre > .block:not(.block_course_list)')])) {
       document.body.classList.add('tbm-side-folded');
     }
@@ -114,11 +114,14 @@
   }
 
   TBM.onReady(() => {
-    if (!TBM.isMainPage() || !TBM.getSesskey() || !TBM.isHomePage()) return;
-    if (document.body.id === 'page-my-index') return tidyDashboard();
+    if (!TBM.isMainPage() || !TBM.getSesskey()) return;
+    if (TBM.isDashboard()) return tidyDashboard();
+    if (document.body.id !== 'page-site-index') return;
     fold('shortcuts', '學校連結', [document.querySelector('#region-main .fpwonderbox')]);
     dashboardFold('calendar', '行事曆與時間軸', SIDE);
     dashboardFold('overview', '課程總覽（Moodle 原本的）', OVERVIEW);
     tidyFrontPage();
+    document.documentElement.classList.add('tbm-home-ready');
+    document.documentElement.classList.remove('tbm-pending'); // see setting.js
   });
 })(globalThis.TBM ??= {});

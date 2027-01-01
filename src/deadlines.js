@@ -1,5 +1,5 @@
 // Upcoming deadlines: keeps the cache fresh on every page, and shows one line above the
-// page header when something is due within 48 hours. The home pages list everything (assignments.js).
+// page header when something is due within 48 hours. The dashboard lists everything (assignments.js).
 // Data: Moodle's timeline API, which already omits assignments the user has submitted.
 (function (TBM) {
   const ext = TBM.ext;
@@ -62,7 +62,7 @@
       ext.storage.local.set({ dismissedDeadlines: dismissed }).catch(console.warn);
     }
 
-    if (!TBM.isHomePage()) {
+    if (!TBM.isDashboard()) {
       mount();
       ext.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' || !SOURCES.some(key => key in changes)) return;

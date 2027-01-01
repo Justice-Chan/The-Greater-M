@@ -13,11 +13,12 @@
     html.dataset.bgtheme = settings?.mode === 'dark' ? 'dark' : DEFAULT_MODE;
   }
 
-  /** `tbm-pending`: the home pages wait for our panels; dropped after a while if they never come. */
+  /** `tbm-pending`: the home pages wait until they are rearranged; dropped after a while if they never come. */
   function prepareFirstPaint() {
     const loggedIn = !!document.querySelector('a[href*="logout.php?sesskey="]');
     if (!loggedIn || location.hostname !== 'moodle.ncku.edu.tw') return;
     if (!['page-site-index', 'page-my-index'].includes(document.body.id)) return;
+    if (html.classList.contains('tbm-home-ready')) return; // the front page is often done before this
     html.classList.add('tbm-pending');
     setTimeout(() => html.classList.remove('tbm-pending'), 3000);
   }
