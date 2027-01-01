@@ -1,3 +1,6 @@
 .DS_Store
 # Saved Moodle pages and API responses contain personal data.
 fixtures/
+# Made by tools/package.py
+dist/
+__pycache__/

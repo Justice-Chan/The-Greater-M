@@ -158,6 +158,7 @@
 | `src/captsolver.js` | 驗證碼辨識（原專案） |
 | `styles/` | 樣式的原始檔，改這裡。原專案的主題樣式；`features.css` 與 `components.css` 是新功能的樣式，`tokens.css` 是兩邊、小視窗和設定頁共用的顏色與字體，`dark.css` 只在深色模式載入 |
 | `src/styles/` | 由 `python3 tools/build_css.py` 產生的壓縮版，不要直接改 |
+| `tools/package.py` | `python3 tools/package.py` 會重新產生樣式，再把 `src/`、授權和安裝說明打包成 `dist/The-Greater-M-<版本>.zip` |
 
 新元件放在 Shadow DOM 裡，因為原本的深色模式 CSS 寫在 `@layer` 裡又加了 `!important`，從外面蓋不過去。
 

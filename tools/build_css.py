@@ -24,7 +24,7 @@ def minify(css):
     return ''.join(out).replace(';}', '}').strip() + '\n'
 
 
-if __name__ == '__main__':
+def build():
     before = after = 0
     for source in sorted((ROOT / 'styles').glob('*.css')):
         text = source.read_text(encoding='utf-8')
@@ -32,3 +32,7 @@ if __name__ == '__main__':
         (ROOT / 'src/styles' / source.name).write_text(small, encoding='utf-8')
         before, after = before + len(text.encode()), after + len(small.encode())
     print(f'{before:,} -> {after:,} bytes')
+
+
+if __name__ == '__main__':
+    build()
