@@ -43,4 +43,4 @@ Moodle ──(每天 2 次，唯讀)──▶ Google 試算表 ──▶ agent �
 
 ## 測試範圍
 
-逐一請求的舊版已經在成大 Moodle 上正常更新。每批 5 個請求的新版只用模擬的 Google 和 Moodle 服務測過，輸出和舊版相同。
+已經在成大 Moodle 上正常更新。斷線、token 失效等失敗情況只用模擬的 Google 和 Moodle 服務測過。
