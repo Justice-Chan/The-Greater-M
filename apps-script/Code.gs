@@ -11,6 +11,7 @@ const LATE_DAYS = 14;      // overdue assignments stay listed this long
 const NEWS_DAYS = 14;      // announcements stay listed this long
 const EXCERPT_LENGTH = 1000; // enough for the reader to find a date in it
 const SYNC_HOURS = [8, 17]; // Google runs these some time within the hour
+const BATCH = 5;           // requests sent at the same time: quicker, without flooding Moodle
 
 // Two tabs, so a reader can skip the long texts: 內文 comes last and is only needed for some rows.
 const TASKS = { name: '作業', headers: ['ID', '類型', '課程', '標題', '期限', '狀態', '連結'] };
@@ -85,14 +86,39 @@ function flatten_(params) {
   return flat;
 }
 
-function moodle_(name, params, token) {
+function request_(name, params, token) {
   if (!READ_FUNCTIONS.includes(name)) throw new Error('Not an allowed function: ' + name);
-  const response = UrlFetchApp.fetch(ORIGIN + '/webservice/rest/server.php', {
+  return {
+    url: ORIGIN + '/webservice/rest/server.php',
     method: 'post',
     payload: { ...flatten_(params), wstoken: token, wsfunction: name, moodlewsrestformat: 'json' },
     followRedirects: false,
     muteHttpExceptions: true
-  });
+  };
+}
+
+function moodle_(name, params, token) {
+  return moodleAll_([[name, params]], token)[0]();
+}
+
+/**
+ * Make several calls [name, params], BATCH at a time. Returns one function per call, in order:
+ * it returns that call's data or throws its error, so one failure does not hide the others.
+ */
+function moodleAll_(calls, token) {
+  const results = [];
+  for (let start = 0; start < calls.length; start += BATCH) {
+    const requests = calls.slice(start, start + BATCH).map(([name, params]) => request_(name, params, token));
+    try {
+      results.push(...UrlFetchApp.fetchAll(requests).map(response => () => answer_(response)));
+    } catch (error) { // one lost connection fails the whole batch: ask for each on its own
+      results.push(...requests.map(request => () => answer_(UrlFetchApp.fetchAll([request])[0])));
+    }
+  }
+  return results;
+}
+
+function answer_(response) {
   if (response.getResponseCode() !== 200) throw new Error('Moodle 回應 HTTP ' + response.getResponseCode());
   let data;
   try {
@@ -127,14 +153,28 @@ function collect_(token, userid, now) {
   const courses = currentCourses_(moodle_('core_enrol_get_users_courses', { userid }, token), now);
   const names = new Map(courses.map(course => [course.id, course.name]));
   const courseids = [...names.keys()];
+  const [readEvents, readAssignments, readForums] = moodleAll_([
+    ['core_calendar_get_action_events_by_timesort', { timesortfrom: Math.floor(now / 1000), limitnum: 50 }],
+    ...(courseids.length > 0 ? [
+      ['mod_assign_get_assignments', { courseids }],
+      ['mod_forum_get_forums_by_courses', { courseids }]
+    ] : [])
+  ], token);
 
   if (courseids.length > 0) {
     const oldest = now / 1000 - LATE_DAYS * 86400;
-    const assignments = moodle_('mod_assign_get_assignments', { courseids }, token).courses.flatMap(course => course.assignments);
+    // Long overdue: not worth a request each (an extension on one this old is missed).
+    const assignments = readAssignments().courses.flatMap(course => course.assignments)
+      .filter(assignment => !assignment.duedate || assignment.duedate >= oldest);
+    const forums = (attempt('news', readForums) || []).filter(item => item.type === 'news');
+    const details = moodleAll_([
+      ...assignments.map(assignment => ['mod_assign_get_submission_status', { assignid: assignment.id }]),
+      ...forums.map(forum => ['mod_forum_get_forum_discussions',
+        { forumid: forum.id, sortorder: 3, page: 0, perpage: 10 }]) // 3: newest first
+    ], token);
+
     for (const assignment of assignments) {
-      // Long overdue: not worth a request each (an extension on one this old is missed).
-      if (assignment.duedate && assignment.duedate < oldest) continue;
-      const status = attempt('status', () => moodle_('mod_assign_get_submission_status', { assignid: assignment.id }, token));
+      const status = attempt('status', details.shift());
       const attempted = status && status.lastattempt;
       const due = Math.max(assignment.duedate || 0, (attempted && attempted.extensionduedate) || 0);
       tasks.push(['assign:' + assignment.cmid, '作業', names.get(assignment.course) || '', text_(assignment.name),
@@ -142,10 +182,8 @@ function collect_(token, userid, now) {
         ORIGIN + '/mod/assign/view.php?id=' + assignment.cmid]);
     }
 
-    const forums = attempt('news', () => moodle_('mod_forum_get_forums_by_courses', { courseids }, token)) || [];
-    for (const forum of forums.filter(item => item.type === 'news')) {
-      const found = attempt('news', () => moodle_('mod_forum_get_forum_discussions',
-        { forumid: forum.id, sortorder: 3, page: 0, perpage: 10 }, token)); // 3: newest first
+    for (const forum of forums) {
+      const found = attempt('news', details.shift());
       for (const post of (found && found.discussions) || []) {
         const posted = Math.max(post.created, post.timestart || 0);
         if (posted < now / 1000 - NEWS_DAYS * 86400) continue;
@@ -159,8 +197,7 @@ function collect_(token, userid, now) {
   }
 
   // Quizzes and other activities with a deadline. Assignments are listed above, with their status.
-  const upcoming = attempt('event', () => moodle_('core_calendar_get_action_events_by_timesort',
-    { timesortfrom: Math.floor(now / 1000), limitnum: 50 }, token));
+  const upcoming = attempt('event', readEvents);
   for (const event of (upcoming && upcoming.events) || []) {
     if (event.modulename === 'assign') continue;
     const url = String(event.url || '');
