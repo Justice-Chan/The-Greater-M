@@ -570,7 +570,7 @@
 
   Object.assign(TBM, {
     moodleUrl, decodeEntities, simplifyEvent,
-    currentCourses, simplifyNews, mergeNews, recentNews, markNewsRead, formatPosted,
+    NEWS_DAYS, currentCourses, simplifyNews, mergeNews, recentNews, markNewsRead, formatPosted,
     simplifyAssignment, assignmentSettled, assignmentGroups, assignmentLabel, toggleIgnored,
     parseCourseName, cleanEventName, selectDeadlines, urgency, assignmentId,
     formatDue, formatRemaining, pruneDismissed, homeWork, hideWork,

@@ -46,8 +46,22 @@
   }
 
 
+  /**
+   * Moodle adds 「在此頁面上重設使用者導覽」 to an element with this class if the page has one,
+   * else to the very end of the footer, outside its columns. Give it a place under the site line.
+   */
+  function placeTourLink() {
+    const column = document.querySelector('#page-footer .container .col-md-8');
+    if (!column || document.querySelector('.tool_usertours-resettourcontainer')) return;
+    const place = document.createElement('div');
+    place.className = 'tool_usertours-resettourcontainer';
+    place.append(...document.querySelectorAll('#page-footer > .usertour')); // already added
+    column.append(place);
+  }
+
   function initializeNavigation() {
     updateSyllabusLinks();
+    placeTourLink();
     updateBrand();
     setupcaptsolver();
   }

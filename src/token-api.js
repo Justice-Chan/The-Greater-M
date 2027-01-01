@@ -144,7 +144,8 @@
   async function saveAccount({ token, userid, fullname }) {
     const id = crypto.randomUUID();
     await tokenStore('readwrite', store => { store.clear(); return store.put(token, id); });
-    await ext.storage.local.set({ backgroundAccount: { id, userid, fullname } });
+    // Whoever connects wants announcements: if the link expires later, the home page says so again.
+    await ext.storage.local.set({ backgroundAccount: { id, userid, fullname }, newsHintHidden: false });
     return { id, userid, fullname, token };
   }
 

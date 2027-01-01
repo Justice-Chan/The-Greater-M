@@ -190,6 +190,8 @@ body[id^="page-course-view"] .course-content li.section.main { scroll-margin-top
         color: var(--tbm-muted) !important;
       }
       footer a:not(.btn) { color: var(--tbm-muted) !important; }
+      .tool_usertours-resettourcontainer .usertour { margin-top: 1rem; }
+      .tool_usertours-resettourcontainer a:not(:hover) { text-decoration: none !important; }
     }
     body[id^="page-course-view"]:not(.editing) {
       #region-main { padding: 0 2px !important; border: 0 !important; background: transparent !important; }

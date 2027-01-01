@@ -53,15 +53,16 @@ h2, h3 { font-family: var(--tbm-serif); font-weight: 400; }
 .news li a:hover .name { text-decoration: underline; text-underline-offset: 3px; }
 .news :is(.name, .course) { display: block; overflow-wrap: anywhere; }
 .news .unread .name { font-weight: 600; }
+.news .hint { padding-top: 11px; color: var(--tbm-muted); font-size: 14px; }
+.news .hint + .actions { border-top: 0; }
 .news .actions { display: flex; gap: 18px; padding-top: 8px; border-top: 1px solid var(--tbm-line); }
 
 /* Titles sit on an ink rule; group names stand in a gutter to the left of their rows. */
 .group { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 20px; border-top: 1px solid var(--tbm-line); }
 h3 + .group, .group:first-child { border-top: 0; }
-.group h4 { padding: 11px 0 9px; color: var(--tbm-muted); font-size: 13px; font-weight: 600; }
+.group h4 { padding: 12px 0 9px; color: var(--tbm-muted); font-size: 13px; font-weight: 600; }
 /* The rows' first hairline is cut off: the group or the title already draws one there. */
-.courses ul { clip-path: inset(0 -6px); }
-.courses li { margin-top: -1px; }
+.courses ul { clip-path: inset(2px -6px 0); }
 .courses ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); column-gap: 40px; }
 .courses li { position: relative; display: flex; align-items: baseline; gap: 12px; min-height: 43px; padding: 9px 0; }
 .course-link { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

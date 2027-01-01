@@ -325,6 +325,8 @@ chrome.runtime.onMessage.addListener((message, sender) => {
   if (sender.id !== chrome.runtime.id) return;
   // The popup asks for fresher data when it opens.
   if (message?.type === 'tbm:refresh') refresh(10 * 60 * 1000);
+  // A Moodle page cannot open the options page itself.
+  if (message?.type === 'tbm:settings') chrome.tabs.create({ url: chrome.runtime.getURL('options.html#features') });
   if (message?.type === 'tbm:assignment') {
     recheckAssignment(message.id).catch(error => console.warn('[The Greater M] submission status failed:', error));
   }

@@ -10,6 +10,9 @@
     }
   }
 
+  const linked = tabs.find(tab => tab.id === location.hash.slice(1) + '-tab'); // options.html#features
+  if (linked) activateTab(linked);
+
   tabs.forEach(function (tab, index) {
     tab.addEventListener('click', function () { activateTab(tab); });
     tab.addEventListener('keydown', function (event) {
